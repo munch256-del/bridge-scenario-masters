@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scenario Master — BRIDGE Talk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #FAF6F1;
+  --bg-warm: #F3ECE3;
+  --fg: #2C2520;
+  --fg-muted: #7A6E65;
+  --accent: #D96B4A;
+  --accent-hover: #C4593B;
+  --accent-light: rgba(217,107,74,0.1);
+  --teal: #2A6B5E;
+  --teal-light: rgba(42,107,94,0.08);
+  --card-bg: #FFFCF8;
+  --border: #E5DDD3;
+  --border-light: #F0EAE2;
+  --shadow-sm: 0 1px 3px rgba(44,37,32,0.06);
+  --shadow-md: 0 4px 16px rgba(44,37,32,0.08);
+  --shadow-lg: 0 12px 40px rgba(44,37,32,0.12);
+  --shadow-xl: 0 20px 60px rgba(44,37,32,0.16);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-ui: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ===== BACKGROUND TEXTURE ===== */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(217,107,74,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 90%, rgba(42,107,94,0.05) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ===== LAYOUT CONTAINER ===== */
+.app-container {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 24px 60px;
+}
+
+/* ===== HEADER ===== */
+.app-header {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.app-header h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  color: var(--fg);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.app-header h1 span {
+  color: var(--accent);
+}
+
+.app-header .subtitle {
+  margin-top: 10px;
+  font-size: 1rem;
+  color: var(--fg-muted);
+  font-weight: 400;
+}
+
+/* ===== STEP INDICATOR ===== */
+.step-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 40px;
+}
+
+.step-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--border-light);
+  color: var(--fg-muted);
+  transition: all 0.4s var(--ease-out-quart);
+}
+
+.step-dot.active {
+  background: var(--accent);
+  color: #fff;
+  transform: scale(1.1);
+  box-shadow: 0 2px 12px rgba(217,107,74,0.3);
+}
+
+.step-dot.completed {
+  background: var(--teal);
+  color: #fff;
+}
+
+.step-line {
+  width: 60px;
+  height: 2px;
+  background: var(--border);
+  transition: background 0.4s var(--ease-out-quart);
+}
+
+.step-line.active {
+  background: var(--teal);
+}
+
+/* ===== STEP PANELS ===== */
+.step-panel {
+  display: none;
+  animation: fadeSlideIn 0.5s var(--ease-out-expo) both;
+}
+
+.step-panel.visible {
+  display: block;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== STEP 1: LANGUAGE SELECT ===== */
+.lang-setup {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 40px 32px;
+  box-shadow: var(--shadow-sm);
+}
+
+.lang-setup .setup-title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 500;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.lang-setup .setup-desc {
+  text-align: center;
+  color: var(--fg-muted);
+  font-size: 0.9rem;
+  margin-bottom: 32px;
+}
+
+.lang-pair {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.lang-group {
+  flex: 1;
+  min-width: 220px;
+  max-width: 320px;
+}
+
+.lang-group label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fg-muted);
+  margin-bottom: 8px;
+}
+
+.lang-group select {
+  width: 100%;
+  padding: 14px 18px;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--fg);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition: border-color 0.25s, box-shadow 0.25s;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237A6E65' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 42px;
+}
+
+.lang-group select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.lang-group select:invalid {
+  color: var(--fg-muted);
+}
+
+.lang-group select option {
+  color: var(--fg);
+}
+
+.lang-swap-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--teal-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.lang-swap-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke: var(--teal);
+}
+
+.lang-error {
+  text-align: center;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-top: 16px;
+  min-height: 20px;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.lang-error.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.btn-start {
+  display: block;
+  margin: 28px auto 0;
+  padding: 14px 40px;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: background 0.25s, transform 0.2s, box-shadow 0.25s;
+  box-shadow: 0 4px 16px rgba(217,107,74,0.25);
+}
+
+.btn-start:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(217,107,74,0.35);
+}
+
+.btn-start:active {
+  transform: translateY(0);
+}
+
+/* ===== STEP 2: CARD DRAW ===== */
+.draw-section {
+  text-align: center;
+}
+
+.draw-title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.draw-hint {
+  color: var(--fg-muted);
+  font-size: 0.85rem;
+  margin-bottom: 32px;
+}
+
+.draw-area {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 0;
+  gap: 24px;
+}
+
+.draw-card-stack {
+  position: relative;
+  width: 260px;
+  height: 360px;
+}
+
+.draw-card {
+  position: absolute;
+  width: 260px;
+  height: 360px;
+  border-radius: var(--radius-xl);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.5s var(--ease-out-expo), box-shadow 0.5s var(--ease-out-expo);
+  box-shadow: var(--shadow-lg);
+}
+
+.draw-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(255,255,255,0.15);
+  pointer-events: none;
+}
+
+.draw-card .card-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  opacity: 0.55;
+}
+
+.draw-card .card-icon .blind-box-q {
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  line-height: 1;
+}
+
+.draw-card .card-icon .blind-box-label {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: rgba(255,255,255,0.75);
+}
+
+.draw-card .card-pattern-overlay {
+  position: absolute;
+  inset: 0;
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+.draw-card.stack-back-1 {
+  transform: rotate(-4deg) translate(-6px, 4px);
+  z-index: 1;
+}
+
+.draw-card.stack-back-2 {
+  transform: rotate(4deg) translate(6px, 8px);
+  z-index: 0;
+}
+
+.draw-card.stack-top {
+  transform: rotate(0deg) translate(0, 0);
+  z-index: 2;
+}
+
+.draw-card.stack-top:hover {
+  transform: rotate(0deg) translateY(-12px) scale(1.03);
+  box-shadow: var(--shadow-xl);
+}
+
+.draw-card.stack-top:active {
+  transform: rotate(0deg) translateY(-4px) scale(0.99);
+}
+
+.draw-card.flipped {
+  transform: rotateY(180deg) !important;
+  pointer-events: none;
+}
+
+/* ===== CARD BACKGROUNDS ===== */
+.scenario-bg-1 { background: linear-gradient(135deg, #D96B4A 0%, #CC5C3A 50%, #BF4D2A 100%); }
+.scenario-bg-2 { background: linear-gradient(135deg, #E8944A 0%, #D98030 50%, #CC6E20 100%); }
+.scenario-bg-3 { background: linear-gradient(135deg, #2A6B5E 0%, #35806E 50%, #409680 100%); }
+.scenario-bg-4 { background: linear-gradient(135deg, #8B6E5A 0%, #7A5D4A 50%, #6E5040 100%); }
+.scenario-bg-5 { background: linear-gradient(135deg, #4A6E8B 0%, #5A7E9E 50%, #6A8EB0 100%); }
+.scenario-bg-6 { background: linear-gradient(135deg, #6E8B7A 0%, #5A7E6A 50%, #4A705E 100%); }
+.scenario-bg-7 { background: linear-gradient(135deg, #CC5C8C 0%, #D96B7A 50%, #E08070 100%); }
+.scenario-bg-8 { background: linear-gradient(135deg, #5A7E8B 0%, #4A6E7A 50%, #3A5E6E 100%); }
+
+/* ===== MODAL OVERLAY ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(44,37,32,0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s, visibility 0.35s;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-card-wrapper {
+  perspective: 1200px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.modal-card {
+  width: 100%;
+  min-height: 620px;
+  max-height: 88vh;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--ease-out-expo);
+  transform: rotateY(180deg);
+}
+
+.modal-overlay.open .modal-card {
+  transform: rotateY(0deg);
+}
+
+.modal-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+/* Modal front (the content) */
+.modal-front {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xl);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-front-inner {
+  overflow-y: auto;
+  flex: 1;
+  padding: 32px 28px 28px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.modal-front-inner::-webkit-scrollbar { width: 4px; }
+.modal-front-inner::-webkit-scrollbar-track { background: transparent; }
+.modal-front-inner::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.modal-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 100px;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 16px;
+}
+
+.modal-scenario-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--fg);
+  margin-bottom: 6px;
+}
+
+.modal-scenario-subtitle {
+  font-size: 0.85rem;
+  color: var(--fg-muted);
+  margin-bottom: 20px;
+}
+
+.modal-divider {
+  height: 1px;
+  background: var(--border-light);
+  margin: 16px 0;
+}
+
+.modal-expr-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.modal-expr-header h3 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fg-muted);
+}
+
+.modal-expr-header .expr-count {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--fg-muted);
+  background: var(--bg-warm);
+  padding: 2px 10px;
+  border-radius: 100px;
+}
+
+.expr-item {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  background: var(--bg);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+}
+
+.expr-item .expr-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.expr-item .expr-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.expr-item .expr-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.expr-item .expr-line {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--fg);
+  padding-left: 2px;
+}
+
+.expr-item .expr-line .lang-tag {
+  display: inline-block;
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-muted);
+  background: var(--border-light);
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  padding: 16px 28px 24px;
+  border-top: 1px solid var(--border-light);
+  background: var(--card-bg);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+}
+
+.modal-actions button {
+  flex: 1;
+  padding: 12px 16px;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  font-weight: 600;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.btn-new-draw {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(217,107,74,0.2);
+}
+
+.btn-new-draw:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.btn-reset {
+  background: var(--bg);
+  color: var(--fg-muted);
+  border: 1px solid var(--border) !important;
+}
+
+.btn-reset:hover {
+  background: var(--bg-warm);
+  color: var(--fg);
+}
+
+.btn-draw-reset {
+  margin-top: 24px;
+  background: none;
+  color: var(--fg-muted);
+  border: 1px solid var(--border) !important;
+  padding: 10px 24px;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 500;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-draw-reset:hover {
+  background: var(--bg-warm);
+  color: var(--fg);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 640px) {
+  .app-container { padding: 24px 16px 40px; }
+  .lang-setup { padding: 28px 20px; }
+  .lang-pair { flex-direction: column; gap: 12px; }
+  .lang-group { min-width: 100%; max-width: 100%; }
+  .lang-swap-icon { transform: rotate(90deg); }
+  .draw-card-stack { width: 220px; height: 310px; }
+  .draw-card { width: 220px; height: 310px; }
+  .draw-card .card-icon .blind-box-q { font-size: 3rem; }
+  .modal-card { min-height: 540px; max-height: 92vh; }
+  .modal-card-wrapper { max-width: 100%; }
+  .modal-front-inner { padding: 24px 20px 20px; }
+  .modal-actions { padding: 12px 20px 20px; }
+  .modal-scenario-title { font-size: 1.4rem; }
+  .expr-item { padding: 12px 14px; }
+  .expr-item .expr-line { font-size: 0.9rem; }
+  .btn-start { padding: 14px 32px; font-size: 0.95rem; }
+}
+
+@media (max-width: 380px) {
+  .draw-card-stack { width: 200px; height: 280px; }
+  .draw-card { width: 200px; height: 280px; }
+  .draw-card .card-icon .blind-box-q { font-size: 2.6rem; }
+}
+
+/* ===== REDUCED MOTION ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- Header -->
+  <header class="app-header">
+    <h1>Scenario <span>Master</span></h1>
+    <p class="subtitle">Draw a card, learn real expressions for real situations.</p>
+  </header>
+
+  <!-- Step Indicator -->
+  <div class="step-indicator">
+    <div class="step-dot active" id="dot1">1</div>
+    <div class="step-line" id="line1"></div>
+    <div class="step-dot" id="dot2">2</div>
+  </div>
+
+  <!-- Step 1: Language Selection -->
+  <section class="step-panel visible" id="step1">
+    <div class="lang-setup">
+      <div class="setup-title">Choose Your Languages</div>
+      <div class="setup-desc">Select two languages to explore bilingual scenario expressions.</div>
+
+      <div class="lang-pair">
+        <div class="lang-group">
+          <label for="lang1">Language 1</label>
+          <select id="lang1" required>
+            <option value="" disabled selected>Select a language</option>
+            <option value="English">English</option>
+            <option value="普通话">普通话</option>
+            <option value="粵語">粵語</option>
+            <option value="日本語">日本語</option>
+            <option value="한국어">한국어</option>
+            <option value="Français">Français</option>
+            <option value="Deutsch">Deutsch</option>
+            <option value="Español">Español</option>
+          </select>
+        </div>
+
+        <div class="lang-swap-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 16l-4-4 4-4"/><path d="M17 8l4 4-4 4"/><line x1="3" y1="12" x2="21" y2="12"/>
+          </svg>
+        </div>
+
+        <div class="lang-group">
+          <label for="lang2">Language 2</label>
+          <select id="lang2" required>
+            <option value="" disabled selected>Select a language</option>
+            <option value="English">English</option>
+            <option value="普通话">普通话</option>
+            <option value="粵語">粵語</option>
+            <option value="日本語">日本語</option>
+            <option value="한국어">한국어</option>
+            <option value="Français">Français</option>
+            <option value="Deutsch">Deutsch</option>
+            <option value="Español">Español</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="lang-error" id="langError">Please select both languages to continue.</div>
+
+      <button class="btn-start" id="btnStart">Start Exploring</button>
+    </div>
+  </section>
+
+  <!-- Step 2: Card Draw -->
+  <section class="step-panel" id="step2">
+    <div class="draw-section">
+      <div class="draw-title">Draw a Scenario</div>
+      <div class="draw-hint">Tap the card to reveal your scenario and expressions.<br>You can role-play a dialogue with these expressions, or ask your partner what else you might say in this scenario.</div>
+
+      <div class="draw-area">
+        <div class="draw-card-stack" id="drawStack">
+          <div class="draw-card stack-back-2 scenario-bg-1" id="cardBack2">
+            <div class="card-pattern-overlay">
+              <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <defs><pattern id="dots-b2" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <circle cx="3" cy="3" r="1.2" fill="rgba(255,255,255,0.25)"/>
+                </pattern></defs>
+                <rect width="100%" height="100%" fill="url(#dots-b2)"/>
+              </svg>
+            </div>
+            <div class="card-icon"><div class="blind-box-q">?</div></div>
+          </div>
+          <div class="draw-card stack-back-1 scenario-bg-2" id="cardBack1">
+            <div class="card-pattern-overlay">
+              <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <defs><pattern id="dots-b1" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <circle cx="3" cy="3" r="1.2" fill="rgba(255,255,255,0.25)"/>
+                </pattern></defs>
+                <rect width="100%" height="100%" fill="url(#dots-b1)"/>
+              </svg>
+            </div>
+            <div class="card-icon"><div class="blind-box-q">?</div></div>
+          </div>
+          <div class="draw-card stack-top scenario-bg-1" id="cardTop">
+            <div class="card-pattern-overlay">
+              <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <defs><pattern id="dots-top" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <circle cx="3" cy="3" r="1.2" fill="rgba(255,255,255,0.25)"/>
+                </pattern></defs>
+                <rect width="100%" height="100%" fill="url(#dots-top)"/>
+              </svg>
+            </div>
+            <div class="card-icon">
+              <div class="blind-box-q">?</div>
+              <div class="blind-box-label">Tap me</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-draw-reset" id="btnResetDraw">Reset Languages</button>
+    </div>
+  </section>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-card-wrapper">
+    <div class="modal-card" id="modalCard">
+      <div class="modal-face modal-front">
+        <div class="modal-front-inner" id="modalContent">
+          <!-- Filled by JS -->
+        </div>
+        <div class="modal-actions">
+          <button class="btn-new-draw" id="btnNewDraw">Draw Again</button>
+          <button class="btn-reset" id="btnResetModal">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== SCENARIO DATA (hardcoded) =====
+const SCENARIOS = [{"id":1,"name":"Restaurant","expressions":[{"id":"1.1","label":"订位","English":"Table for [two], please.","普通话":"[两位]，谢谢。","粵語":"[兩位] 唔該。","日本語":"[2名]でお願いします。","한국어":"[두 명] 예약할게요.","Français":"Une table pour [deux].","Deutsch":"Ein Tisch für [zwei].","Español":"Una mesa para [dos].","labelEn":"Seating"},{"id":"1.2","label":"推荐","English":"What’s your specialty?","普通话":"有什么特色菜？","粵語":"有咩招牌菜？","日本語":"お勧めは何ですか？","한국어":"대표 메뉴가 뭐예요?","Français":"Quelle est la spécialité ?","Deutsch":"Was ist die Spezialität?","Español":"¿Cuál es la especialidad?","labelEn":"Asking about specials"},{"id":"1.3","label":"面包(Subway)","English":"What bread do you have?","普通话":"有什么种类的面包？","粵語":"有邊幾款麵包？","日本語":"パンの種類は何ですか？","한국어":"빵 종류는 뭐가 있어요?","Français":"Quels pains avez-vous ?","Deutsch":"Welche Brotsorten?","Español":"¿Qué panes tienen?","labelEn":"Choosing bread"},{"id":"1.4","label":"过敏/忌口","English":"I’m allergic to [nuts].","普通话":"我对[坚果]过敏。","粵語":"我對[堅果]過敏。","日本語":"[ナッツ]アレルギーです。","한국어":"[견과류] 알레르기 있어요.","Français":"Allergique aux [noix].","Deutsch":"Allergisch gegen [Nüsse].","Español":"Alergia a los [frutos secos].","labelEn":"Allergies & dietary"},{"id":"1.5","label":"定制(加量)","English":"Can I get extra [cheese]?","普通话":"能多加点[起司]吗？","粵語":"可唔可以加多啲[芝士]？","日本語":"[チーズ]多めにできます？","한국어":"[치즈] 추가해 주세요.","Français":"Supplément [fromage].","Deutsch":"Extra [Käse] bitte.","Español":"Extra de [queso], por favor.","labelEn":"Extra toppings"},{"id":"1.6","label":"定制(去料)","English":"No [onions], please.","普通话":"不要放[洋葱]。","粵語":"唔要[洋蔥]、唔該。","日本語":"[玉ねぎ]抜きで。","한국어":"[양파]는 빼주세요.","Français":"Sans [oignons], svp.","Deutsch":"Ohne [Zwiebeln], bitte.","Español":"Sin [cebolla], por favor.","labelEn":"Excluding ingredients"},{"id":"1.7","label":"口味调整","English":"Make it [spicy], please.","普通话":"请做成[辣的]。","粵語":"唔該整[辣]啲。","日本語":"[辛く]してください。","한국어":"[맵게] 해주세요.","Français":"Faites-le [épicé], svp.","Deutsch":"Bitte [scharf] machen.","Español":"[Picante], por favor.","labelEn":"Adjusting taste"},{"id":"1.8","label":"分量询问","English":"Is this enough for [two]?","普通话":"这份够[两个人]吃吗？","粵語":"呢個夠唔夠[兩個人]食？","日本語":"[2人]で足りますか？","한국어":"[둘]이 먹기 충분한가요?","Français":"C'est assez pour [deux] ?","Deutsch":"Reicht das für [zwei]?","Español":"¿Es para [dos] personas?","labelEn":"Portion check"},{"id":"1.9","label":"催菜","English":"Is our food coming soon?","普通话":"我们点的菜快好了吗？","粵語":"我哋啲菜得未呀？","日本語":"料理はまだですか？","한국어":"음식 언제 나오나요?","Français":"Ça arrive bientôt ?","Deutsch":"Kommt das Essen bald?","Español":"¿Viene pronto la comida?","labelEn":"Rushing the order"},{"id":"1.1","label":"加点","English":"One more [Coke], please.","普通话":"再加一个[可乐]。","粵語":"唔該加多個[可樂]。","日本語":"[コーラ]をもう一つ。","한국어":"[콜라] 하나 더 주세요.","Français":"Un autre [Coca], svp.","Deutsch":"Noch eine [Cola], bitte.","Español":"Otra [Coca], por favor.","labelEn":"Seating"},{"id":"1.11","label":"餐具","English":"Can I have a [fork]?","普通话":"能给我一把[叉子]吗？","粵語":"唔該比把[叉]我。","日本語":"[フォーク]をください。","한국어":"[포크] 하나 주실래요?","Français":"Un [fourchette], svp.","Deutsch":"Eine [Gabel], bitte.","Español":"¿Me da un [tenedor]?","labelEn":"Asking for utensils"},{"id":"1.12","label":"纠错","English":"This isn’t what I ordered.","普通话":"这不是我点的菜。","粵語":"呢個唔係我嗌嗰個。","日本語":"注文と違います。","한국어":"제가 시킨 게 아니에요.","Français":"Ce n'est pas ma commande.","Deutsch":"Das habe ich nicht bestellt.","Español":"Esto no es lo que pedí.","labelEn":"Wrong order"},{"id":"1.13","label":"打包","English":"To go / Wrap this up.","普通话":"打包 / 剩下带走。","粵語":"拎走 / 唔該拎個盒。","日本語":"持ち帰りで。","한국어":"남은 거 포장해 주세요.","Français":"À emporter, svp.","Deutsch":"Zum Mitnehmen.","Español":"Para llevar, por favor.","labelEn":"Takeaway"},{"id":"1.14","label":"买单","English":"Can I have the bill?","普通话":"麻烦结账。","粵語":"唔該埋單。","日本語":"お会計お願いします。","한국어":"계산서 좀 주시겠어요?","Français":"L'addition, s'il vous plaît.","Deutsch":"Die Rechnung, bitte.","Español":"La cuenta, por favor.","labelEn":"Paying the bill"},{"id":"1.15","label":"支付","English":"Do you take card?","普通话":"可以刷卡吗？","粵語":"可以找咭嗎？","日本語":"カードは使えますか？","한국어":"카드 되나요?","Français":"Prenez-vous la carte ?","Deutsch":"Kartenzahlung möglich?","Español":"¿Aceptan tarjeta?","labelEn":"Payment method"}]},{"id":2,"name":"Cafe & Milk Tea","expressions":[{"id":"2.1","label":"问新品","English":"What’s new today?","普通话":"今天有什么新品？","粵語":"今日有咩新嘢？","日本語":"今日の新商品は？","한국어":"오늘 신메뉴 뭐예요?","Français":"Quoi de neuf aujourd'hui?","Deutsch":"Was gibt's Neues?","Español":"¿Qué hay de nuevo hoy?","labelEn":"New items"},{"id":"2.2","label":"冷热","English":"Can I have this [iced]?","普通话":"这个要做[冰]的。","粵語":"呢個要[凍]嘅。","日本語":"[アイス]でお願いします。","한국어":"[아이스]로 주세요.","Français":"[Glacé], s'il vous plaît.","Deutsch":"Bitte [auf Eis].","Español":"[Frío], por favor.","labelEn":"Hot or iced"},{"id":"2.3","label":"杯型","English":"[Medium] size, please.","普通话":"要[中杯]。","粵語":"要[中杯]。","日本語":"[M]サイズで。","한국어":"[미디엄] 사이즈요.","Français":"Taille [Moyenne], svp.","Deutsch":"[Mittel], bitte.","Español":"Tamaño [mediano], por favor.","labelEn":"Cup size"},{"id":"2.4","label":"糖度","English":"[Half] sugar / No sugar.","普通话":"[半糖] / [无糖]。","粵語":"[半甜] / [走甜]。","日本語":"[甘さ半分] / [抜き]で。","한국어":"[당도 절반] / [시럽 빼고]","Français":"[Moitié] sucre / Sans sucre.","Deutsch":"[Halber] Zucker / Ohne.","Español":"[Medio] azúcar / Sin.","labelEn":"Sugar level"},{"id":"2.5","label":"冰量","English":"[Less] ice / No ice.","普通话":"[少冰] / [去冰]。","粵語":"[少冰] / [走冰]。","日本語":"[氷少なめ] / [抜き]で。","한국어":"[얼음 조금] / [빼주세요]","Français":"[Moins] de glace / Sans.","Deutsch":"[Wenig] Eis / Ohne.","Español":"[Poco] hielo / Sin.","labelEn":"Ice level"},{"id":"2.6","label":"换奶","English":"Change to [oat milk]?","普通话":"可以换成[燕麦奶]吗？","粵語":"可唔可以轉[燕麥奶]？","日本語":"[オーツミルク]に変更で。","한국어":"[오트밀크]로 변경돼요?","Français":"Au lait d'[avoine] ?","Deutsch":"Mit [Hafermilch]?","Español":"¿Con leche de [avena]?","labelEn":"Changing milk"},{"id":"2.7","label":"加小料","English":"Add [pearls/boba].","普通话":"加份[珍珠]。","粵語":"加[珍珠]。","日本語":"[タピオカ]追加で。","한국어":"[펄] 추가해 주세요.","Français":"Avec des [perles/boba].","Deutsch":"Mit [Perlen].","Español":"Con [perlas/boba].","labelEn":"Adding toppings"},{"id":"2.8","label":"问口感","English":"Is it very sweet?","普通话":"这个会很甜吗？","粵語":"呢個會唔會好甜？","日本語":"結構甘いですか？","한국어":"이거 많이 단가요?","Français":"Est-ce que c'est sucré ?","Deutsch":"Ist das sehr süß?","Español":"¿Es muy dulce?","labelEn":"Sweetness check"},{"id":"2.9","label":"带走","English":"Carry bag, please.","普通话":"想要个打包袋。","粵語":"唔該要個袋。","日本語":"袋をください。","한국어":"봉투 하나 주세요.","Français":"Un sac, s'il vous plaît.","Deutsch":"Eine Tüte, bitte.","Español":"Una bolsa, por favor.","labelEn":"Carry bag"},{"id":"2.1","label":"自备杯","English":"I have my own mug.","普通话":"我带了自带杯。","粵語":"我有帶自己杯。","日本語":"マイボトルあります。","한국어":"텀블러 가져왔어요.","Français":"J'ai mon propre mug.","Deutsch":"Eigener Becher.","Español":"Traigo mi termo.","labelEn":"New items"},{"id":"2.11","label":"取餐号","English":"Which number am I?","普通话":"我是几号？","粵語":"我係幾多號？","日本語":"何番ですか？","한국어":"몇 번인가요?","Français":"C'est quel numéro ?","Deutsch":"Welche Nummer bin ich?","Español":"¿Qué número soy?","labelEn":"Order number"},{"id":"2.12","label":"插座/WiFi","English":"Is there a power outlet?","普通话":"请问有插座吗？","粵語":"請問有冇插頭？","日本語":"コンセントありますか？","한국어":"콘센트 있나요?","Français":"Une prise de courant ?","Deutsch":"Gibt es eine Steckdose?","Español":"¿Hay algún enchufe?","labelEn":"Power & WiFi"},{"id":"2.13","label":"洗手间","English":"Where’s the restroom?","普通话":"洗手间在哪儿？","粵語":"廁所喺邊度？","日本語":"お手洗いはどこですか？","한국어":"화장실 어디예요?","Français":"Où sont les toilettes ?","Deutsch":"Wo ist die Toilette?","Español":"¿Dónde está el baño?","labelEn":"Restroom"},{"id":"2.14","label":"等位","English":"How long is the wait?","普通话":"要等多久？","粵語":"要等幾耐？","日本語":"どのくらい待ちますか？","한국어":"얼마나 기다려야 해요?","Français":"C'est combien d'attente ?","Deutsch":"Wie lange dauert es?","Español":"¿Cuánto hay que esperar?","labelEn":"Wait time"},{"id":"2.15","label":"WiFi密码","English":"What's the WiFi pass?","普通话":"WiFi 密码是什么？","粵語":"WiFi 密碼係咩？","日本語":"WiFiのパスワードは？","한국어":"와이파이 비번이 뭐예요?","Français":"Quel est le code WiFi ?","Deutsch":"Wie ist das Passwort?","Español":"¿Cuál es la clave del WiFi?","labelEn":"WiFi password"}]},{"id":3,"name":"Bank","expressions":[{"id":"3.1","label":"开户","English":"I'd like to open a new account.","普通话":"我想开个新账户。","粵語":"我想開個新戶口。","日本語":"新規口座を開設したいです。","한국어":"계좌를 새로 만들고 싶어요.","Français":"Ouvrir un nouveau compte.","Deutsch":"Ein neues Konto eröffnen.","Español":"Abrir una cuenta nueva.","labelEn":"Opening an account"},{"id":"3.2","label":"储蓄卡","English":"Can I apply for a debit card?","普通话":"申请一张储蓄卡。","粵語":"申請一張儲蓄咭。","日本語":"デビットカードを作れますか？","한국어":"체크카드 신청할 수 있나요?","Français":"Une carte de débit, svp.","Deutsch":"Eine Debitkarte beantragen.","Español":"Solicitar una tarjeta de débito.","labelEn":"Debit card"},{"id":"3.3","label":"汇款","English":"I need to make a wire transfer.","普通话":"我需要转账/汇款。","粵語":"我要匯款。","日本語":"海外送金をしたいです。","한국어":"송금을 하고 싶어요.","Français":"Faire un virement.","Deutsch":"Eine Überweisung machen.","Español":"Hacer una transferencia.","labelEn":"Wire transfer"},{"id":"3.4","label":"挂失","English":"My card was stolen/lost.","普通话":"我的卡被偷了/丢了。","粵語":"我唔見咗張咭。","日本語":"カードを紛失しました。","한국어":"카드를 분실했어요.","Français":"Ma carte est perdue/volée.","Deutsch":"Karte verloren/gestohlen.","Español":"Perdí mi tarjeta.","labelEn":"Card lost / stolen"},{"id":"3.5","label":"查询余额","English":"Check my account balance.","普通话":"查询账户余额。","粵語":"查下戶口餘額。","日本語":"残高照会をお願いします。","한국어":"잔액 조회할게요.","Français":"Consulter mon solde.","Deutsch":"Kontostand prüfen.","Español":"Consultar mi saldo.","labelEn":"Checking balance"},{"id":"3.6","label":"改密码","English":"Change my PIN, please.","普通话":"修改支付密码。","粵語":"更改密碼。","日本語":"暗証番号を変更したいです。","한국어":"비밀번호 변경할게요.","Français":"Changer mon code PIN.","Deutsch":"PIN-Nummer ändern.","Español":"Cambiar mi PIN.","labelEn":"Changing PIN"},{"id":"3.7","label":"取现","English":"Withdraw [1,000] dollars.","普通话":"取[1,000]块钱。","粵語":"攞[1,000]蚊。","日本語":"[1,000]ドル引き出します。","한국어":"[천] 달러 인출할게요.","Français":"Retirer [1 000] dollars.","Deutsch":"[1.000] Euro abheben.","Español":"Retirar [1.000] dólares.","labelEn":"Withdrawing cash"},{"id":"3.8","label":"手续费","English":"How much is the service fee?","普通话":"手续费是多少？","粵語":"手續費係幾多？","日本語":"手数料はいくらですか？","한국어":"수수료가 얼마인가요?","Français":"Quels sont les frais ?","Deutsch":"Wie hoch ist die Gebühr?","Español":"¿Cuánto es la comisión?","labelEn":"Service fees"},{"id":"3.9","label":"存折/对账单","English":"I need a bank statement.","普通话":"我需要一份对账单/流水。","粵語":"我要一份銀行月結單。","日本語":"利用明細書をください。","한국어":"거래 내역서가 필요해요.","Français":"Un relevé de compte, svp.","Deutsch":"Einen Kontoauszug, bitte.","Español":"Un estado de cuenta, por favor.","labelEn":"Bank statement"},{"id":"3.1","label":"证件更新","English":"Update my ID information.","普通话":"更新我的证件信息。","粵語":"更新證件資料。","日本語":"本人確認書類の更新です。","한국어":"개인정보 변경할게요.","Français":"Mettre à jour mon identité.","Deutsch":"Ausweisdaten aktualisieren.","Español":"Actualizar mis datos.","labelEn":"Opening an account"},{"id":"3.11","label":"限额","English":"Increase my daily limit.","普通话":"提高每日转账限额。","粵語":"加大每日轉賬限額。","日本語":"振込限度額を上げたいです。","한국어":"이체 한도를 높여주세요.","Français":"Augmenter mon plafond.","Deutsch":"Limit erhöhen.","Español":"Aumentar mi límite diario.","labelEn":"Daily limit"},{"id":"3.12","label":"APP问题","English":"Locked out of the mobile app.","普通话":"手机APP登录不进去了。","粵語":"登入唔到個 App。","日本語":"アプリにログインできません。","한국어":"앱 로그인이 안 돼요.","Français":"Appli bloquée.","Deutsch":"App-Login geht nicht.","Español":"App bloqueada.","labelEn":"Mobile app issues"},{"id":"3.13","label":"货币兑换","English":"Exchange [USD] to [HKD].","普通话":"把[美金]换成[港币]。","粵語":"[美金]換[港紙]。","日本語":"[ドル]を[円]に両替。","한국어":"[달러]를 [환전]해 주세요.","Français":"Changer des [USD] en [HKD].","Deutsch":"[USD] in [EUR] wechseln.","Español":"Cambiar [dólares] a [pesos].","labelEn":"Currency exchange"},{"id":"3.14","label":"网点查询","English":"Where is the nearest ATM?","普通话":"最近的自动取款机在哪？","粵語":"附近邊度有 ATM？","日本語":"一番近いATMはどこ？","한국어":"근처 ATM 어디 있나요?","Français":"Où est le distributeur ?","Deutsch":"Wo ist der nächste ATM?","Español":"¿Dónde hay un cajero?","labelEn":"Finding an ATM"},{"id":"3.15","label":"账户激活","English":"Activate my new card.","普通话":"激活我的新卡。","粵語":"激活張新咭。","日本語":"カードを有効化したいです。","한국어":"카드 사용 등록할게요.","Français":"Activer ma carte.","Deutsch":"Karte aktivieren.","Español":"Activar mi tarjeta.","labelEn":"Activating a card"}]},{"id":4,"name":"Store / Shopping","expressions":[{"id":"4.1","label":"浏览","English":"Just looking, thanks.","普通话":"随便看看，谢谢。","粵語":"隨便睇下，唔該。","日本語":"見ているだけです。","한국어":"그냥 구경하는 거예요.","Français":"Je regarde juste, merci.","Deutsch":"Ich schaue nur, danke.","Español":"Solo estoy mirando.","labelEn":"Just browsing"},{"id":"4.2","label":"尺码","English":"Do you have this in [small]?","普通话":"这个有[小码]吗？","粵語":"呢件有冇 [S] 碼？","日本語":"[S]サイズはありますか？","한국어":"이거 [스몰] 사이즈 있나요?","Français":"Avez-vous une taille [S] ?","Deutsch":"Haben Sie das in [S]?","Español":"¿Lo tienen en talla [S]?","labelEn":"Asking about sizes"},{"id":"4.3","label":"颜色","English":"Any other colors?","普通话":"有别的颜色吗？","粵語":"有冇其他色？","日本語":"他の色はありますか？","한국어":"다른 색상도 있나요?","Français":"D'autres couleurs ?","Deutsch":"Gibt es andere Farben?","Español":"¿Tienen otros colores?","labelEn":"Other colors"},{"id":"4.4","label":"试衣间","English":"Where is the fitting room?","普通话":"试衣间在哪里？","粵語":"試身室喺邊？","日本語":"試着室はどこですか？","한국어":"피팅룸 어디예요?","Français":"Où est la cabine ?","Deutsch":"Wo ist die Umkleide?","Español":"¿Dónde está el probador?","labelEn":"Fitting room"},{"id":"4.5","label":"试穿数量","English":"How many items can I take?","普通话":"一次能试几件？","粵語":"一次可以試幾件？","日本語":"何着まで試着できますか？","한국어":"한 번에 몇 벌 돼요?","Français":"Combien d'articles ?","Deutsch":"Wie viele Teile?","Español":"¿Cuántas prendas?","labelEn":"Items for fitting"},{"id":"4.6","label":"评价","English":"It’s a bit tight / loose.","普通话":"有点紧 / 有点松。","粵語":"有啲窄 / 有啲鬆。","日本語":"少しきついです/緩いです。","한국어":"좀 꽉 끼어요 / 커요.","Français":"C'est serré / large.","Deutsch":"Zu eng / zu weit.","Español":"Me queda apretado/suelto.","labelEn":"Fit check"},{"id":"4.7","label":"材质","English":"What material is this?","普通话":"这是什么面料的？","粵語":"呢件係咩料？","日本語":"素材は何ですか？","한국어":"재질이 뭐예요?","Français":"C'est quelle matière ?","Deutsch":"Welches Material?","Español":"¿De qué material es?","labelEn":"Material"},{"id":"4.8","label":"折扣","English":"Is there a student discount?","普通话":"有学生折扣吗？","粵語":"有冇學生優惠？","日本語":"学割はありますか？","한국어":"학생 할인 되나요?","Français":"Réduction étudiante ?","Deutsch":"Studentenrabatt?","Español":"¿Descuento de estudiante?","labelEn":"Student discount"},{"id":"4.9","label":"库存","English":"Is this item in stock?","普通话":"这个有现货吗？","粵語":"呢件有冇貨？","日本語":"在庫はありますか？","한국어":"이거 재고 있나요?","Français":"C'est en stock ?","Deutsch":"Ist das vorrätig?","Español":"¿Tienen existencias?","labelEn":"Checking stock"},{"id":"4.1","label":"价格","English":"It’s a bit over my budget.","普通话":"有点超预算了。","粵語":"貴咗少少。","日本語":"予算オーバーです。","한국어":"예산을 좀 초과하네요.","Français":"C'est hors budget.","Deutsch":"Über meinem Budget.","Español":"Se sale de mi presupuesto.","labelEn":"Just browsing"},{"id":"4.11","label":"退款","English":"I'd like a refund.","普通话":"我想退货退款。","粵語":"我想退貨。","日本語":"返品したいです。","한국어":"환불하고 싶어요.","Français":"Je voudrais un remboursement.","Deutsch":"Rückerstattung, bitte.","Español":"Quiero un reembolso.","labelEn":"Refund"},{"id":"4.12","label":"换货","English":"Can I exchange this?","普通话":"我能换个货吗？","粵語":"可以換貨嗎？","日本語":"交換できますか？","한국어":"교환 가능할까요?","Français":"Puis-je l'échanger ?","Deutsch":"Umtauschen möglich?","Español":"¿Puedo cambiarlo?","labelEn":"Exchange"},{"id":"4.13","label":"收据","English":"Gift receipt, please.","普通话":"麻烦给我礼品小票。","粵語":"唔該要張禮物收據。","日本語":"ギフト用レシートを。","한국어":"선물용 영수증 주세요.","Français":"Un ticket de caisse cadeau.","Deutsch":"Geschenkgutschein.","Español":"Ticket regalo, por favor.","labelEn":"Gift receipt"},{"id":"4.14","label":"免税","English":"Tax-free available?","普通话":"可以退税吗？","粵語":"可以退稅嗎？","日本語":"免税できますか？","한국어":"면세 되나요?","Français":"Détaxe possible ?","Deutsch":"Tax-free möglich?","Español":"¿Se puede tax-free?","labelEn":"Tax-free"},{"id":"4.15","label":"支付方式","English":"Apple Pay / WeChat Pay?","普通话":"支持 Apple Pay 吗？","粵語":"用唔用到 Apple Pay？","日本語":"Apple Pay使えますか？","한국어":"애플페이 되나요?","Français":"Apple Pay accepté ?","Deutsch":"Apple Pay möglich?","Español":"¿Aceptan Apple Pay?","labelEn":"Payment method"}]},{"id":5,"name":"Career / Workplace","expressions":[{"id":"5.1","label":"开场","English":"Do you have a minute?","普通话":"你现在方便吗？","粵語":"你而家得唔得閒？","日本語":"今、お時間よろしいですか？","한국어":"잠시 시간 되세요?","Français":"Tu as une minute ?","Deutsch":"Hast du kurz Zeit?","Español":"¿Tienes un minuto?","labelEn":"Quick question"},{"id":"5.2","label":"约时间","English":"Let’s sync up later.","普通话":"我们晚点对一下。","粵語":"我哋遲啲對下。","日本語":"後ほど同期しましょう。","한국어":"나중에 얘기 좀 나눠요.","Français":"On se fait un point plus tard.","Deutsch":"Später kurz abstimmen.","Español":"Hablamos luego.","labelEn":"Syncing up"},{"id":"5.3","label":"发邮件","English":"I’ll shoot you an email.","普通话":"我晚点发邮件给你。","粵語":"我一陣 Send Email 比你。","日本語":"後でメールします。","한국어":"나중에 메일 드릴게요.","Français":"Je t'envoie un mail.","Deutsch":"Ich schicke dir eine Mail.","Español":"Te mando un correo.","labelEn":"Sending an email"},{"id":"5.4","label":"截止时间","English":"When is this due?","普通话":"什么时候要交？","粵語":"幾時 Deadline？","日本語":"締め切りはいつですか？","한국어":"마감이 언제까지인가요?","Français":"C'est pour quand ?","Deutsch":"Wann ist die Deadline?","Español":"¿Para cuándo es esto?","labelEn":"Deadline"},{"id":"5.5","label":"进展","English":"What’s the status of...?","普通话":"...进展到哪一步了？","粵語":"...進度去到邊？","日本語":"...の進捗はどうですか？","한국어":"...어떻게 돼가고 있어요?","Français":"Où on en est sur... ?","Deutsch":"Wie ist der Status von...?","Español":"¿Cómo va lo de...?","labelEn":"Status check"},{"id":"5.6","label":"提问","English":"Can you clarify...?","普通话":"能解释一下...吗？","粵語":"可唔可以解釋下...？","日本語":"...を詳しく教えてください。","한국어":"...좀 더 설명해 줄래요?","Français":"Peux-tu clarifier... ?","Deutsch":"Kannst du ... klären?","Español":"¿Podrías aclarar...?","labelEn":"Clarification"},{"id":"5.7","label":"同意","English":"I’m on the same page.","普通话":"我的想法一致。","粵語":"我諗法一樣。","日本語":"同感です。","한국어":"저도 같은 생각이에요.","Français":"Je suis d'accord.","Deutsch":"Ich sehe das genauso.","Español":"Estoy de acuerdo.","labelEn":"On the same page"},{"id":"5.8","label":"不同意见","English":"I have a different take.","普通话":"我有不同看法。","粵語":"我有啲唔同意見。","日本語":"別の考えがあります。","한국어":"제 생각은 좀 달라요.","Français":"J'ai un autre avis.","Deutsch":"Ich sehe das anders.","Español":"Lo veo de otra forma.","labelEn":"Different take"},{"id":"5.9","label":"求助","English":"Can you give me a hand?","普通话":"能帮我个忙吗？","粵語":"可唔可以幫下我手？","日本語":"手伝っていただけますか？","한국어":"좀 도와주실 수 있나요?","Français":"Peux-tu m'aider ?","Deutsch":"Kannst du mir helfen?","Español":"¿Me ayudas?","labelEn":"Asking for help"},{"id":"5.1","label":"反馈","English":"I’d love your feedback.","普通话":"想要听听你的建议。","粵語":"想聽下你嘅意見。","日本語":"フィードバックを下さい。","한국어":"피드백 좀 부탁드려요.","Français":"J'aimerais avoir ton avis.","Deutsch":"Dein Feedback dazu?","Español":"Me gustaría tu opinión.","labelEn":"Quick question"},{"id":"5.11","label":"请假","English":"I’m taking a sick day.","普通话":"我今天请病假。","粵語":"我今日請病假。","日本語":"今日、病欠します。","한국어":"오늘 병가 낼게요.","Français":"Je suis en congé maladie.","Deutsch":"Ich melde mich krank.","Español":"Estoy de baja hoy.","labelEn":"Sick day"},{"id":"5.12","label":"离开","English":"I’m heading out now.","普通话":"我准备先走了。","粵語":"我走先啦。","日本語":"お先に失礼します。","한국어":"저 먼저 가볼게요.","Français":"Je file.","Deutsch":"Ich mache jetzt Feierabend.","Español":"Ya me voy.","labelEn":"Heading out"},{"id":"5.13","label":"跟进","English":"Just following up on...","普通话":"我来跟进一下...","粵語":"我嚟 Follow up 下...","日本語":"...の件で追記です。","한국어":"...건으로 연락드렸어요.","Français":"Je reviens vers toi pour...","Deutsch":"Ich hake kurz nach wegen...","Español":"Te escribo por lo de...","labelEn":"Following up"},{"id":"5.14","label":"感谢协作","English":"Thanks for your support.","普通话":"谢谢你的配合。","粵語":"唔該晒你幫手。","日本語":"ご協力感謝します。","한국어":"협조해 주셔서 감사해요.","Français":"Merci de ton aide.","Deutsch":"Danke für die Hilfe.","Español":"Gracias por tu apoyo.","labelEn":"Expressing gratitude"},{"id":"5.15","label":"休假通知","English":"I’ll be OOO tomorrow.","普通话":"我明天休假不在。","粵語":"我聽日唔喺度 (OOO)。","日本語":"明日は不在にしております。","한국어":"내일은 부재중입니다.","Français":"Je serai absent demain.","Deutsch":"Ich bin morgen OOO.","Español":"Mañana estaré fuera.","labelEn":"Out of office"}]},{"id":6,"name":"School / Campus","expressions":[{"id":"6.1","label":"先修课","English":"Any prerequisites?","普通话":"这门课有先修要求吗？","粵語":"呢科有冇 Pre-requisite？","日本語":"履修条件はありますか？","한국어":"선수과목이 있나요?","Français":"Des prérequis ?","Deutsch":"Voraussetzungen?","Español":"¿Hay requisitos previos?","labelEn":"Prerequisites"},{"id":"6.2","label":"旁听","English":"Can I audit this class?","普通话":"我能旁听这节课吗？","粵語":"我可唔可以旁聽？","日本語":"聴講できますか？","한국어":"청강할 수 있을까요?","Français":"Puis-je auditer ce cours ?","Deutsch":"Kann ich hospitieren?","Español":"¿Puedo asistir de oyente?","labelEn":"Auditing"},{"id":"6.3","label":"截止日","English":"When is the assignment due?","普通话":"作业什么时候交？","粵語":"幾時要交 Assignment？","日本語":"課題の期限はいつ？","한국어":"과제 마감이 언제예요?","Français":"C'est quand le rendu ?","Deutsch":"Wann abgeben?","Español":"¿Cuándo se entrega?","labelEn":"Assignment due date"},{"id":"6.4","label":"图书馆","English":"Where are the reserve books?","普通话":"预约的书在哪拿？","粵語":"預約咗嘅書喺邊度攞？","日本語":"予約本はどこですか？","한국어":"예약 도서 어디 있나요?","Français":"Où sont les livres réservés ?","Deutsch":"Wo sind die reservierten Bücher?","Español":"¿Dónde están las reservas?","labelEn":"Reserve books"},{"id":"6.5","label":"小组会","English":"Meet for the group project?","普通话":"约一下讨论小组作业？","粵語":"出嚟傾 Group Pro？","日本語":"グループ課題で集まる？","한국어":"팀플 미팅 잡을까요?","Français":"Réunion de projet ?","Deutsch":"Treffen für Gruppenarbeit?","Español":"¿Reunión de grupo?","labelEn":"Group project"},{"id":"6.6","label":"分工","English":"Who is doing what?","普通话":"大家怎么分工？","粵語":"大家點分工？","日本語":"役割分担はどうする？","한국어":"역할 분담은 어떻게 해요?","Français":"Qui fait quoi ?","Deutsch":"Wer macht was?","Español":"¿Cómo nos dividimos?","labelEn":"Task assignment"},{"id":"6.7","label":"参考资料","English":"Any recommended reading?","普通话":"有推荐书目吗？","粵語":"有冇咩書推介？","日本語":"お勧めの文献は？","한국어":"추천 도서 있나요?","Français":"Des lectures conseillées ?","Deutsch":"Literaturempfehlung?","Español":"¿Lecturas recomendadas?","labelEn":"Recommended reading"},{"id":"6.8","label":"休假/缺席","English":"I won't be in class today.","普通话":"我今天没法去上课。","粵語":"我今日去唔到返學。","日本語":"今日、授業を休みます。","한국어":"오늘 수업 못 가요.","Français":"Absent aujourd'hui.","Deutsch":"Heute nicht im Kurs.","Español":"No iré a clase hoy.","labelEn":"Missing class"},{"id":"6.9","label":"延期申请","English":"Ask for an extension.","普通话":"申请作业延期。","粵語":"想申請 Late 交。","日本語":"期限の延長を申請します。","한국어":"마감 연장 신청할게요.","Français":"Demander un délai.","Deutsch":"Fristverlängerung.","Español":"Pedir una prórroga.","labelEn":"Extension"},{"id":"6.1","label":"打印机","English":"Where is the printer?","普通话":"打印机在哪儿？","粵語":"邊度有 Printer？","日本語":"プリンターはどこ？","한국어":"프린터 어디 있어요?","Français":"Où est l'imprimante ?","Deutsch":"Wo ist der Drucker?","Español":"¿Dónde hay impresora?","labelEn":"Prerequisites"},{"id":"6.11","label":"考勤","English":"Does attendance count?","普通话":"记考勤/算表现分吗？","粵語":"計唔計 Attendance？","日本語":"出席は成績に入りますか？","한국어":"출석 점수 있나요?","Français":"L'appel compte ?","Deutsch":"Zählt die Anwesenheit?","Español":"¿Pasan lista?","labelEn":"Attendance"},{"id":"6.12","label":"分数查询","English":"Have the grades come out?","普通话":"出分了吗？","粵語":"出咗 Grade 未？","日本語":"成績は出ましたか？","한국어":"성적 나왔나요?","Français":"Les notes sont sorties ?","Deutsch":"Noten schon da?","Español":"¿Han salido las notas?","labelEn":"Grades"},{"id":"6.13","label":"教授办公室","English":"Your office hours?","普通话":"教授的答疑时间是？","粵語":"Professor 嘅 Office Hour？","日本語":"先生のオフィスアワーは？","한국어":"교수님 상담 시간인가요?","Français":"Heures de permanence ?","Deutsch":"Sprechstunde?","Español":"¿Horario de tutorías?","labelEn":"Office hours"},{"id":"6.14","label":"研讨室","English":"Book a study room.","普通话":"订个研讨室。","粵語":"訂個 Study Room。","日本語":"自習室を予約する。","한국어":"스터디룸 예약할게요.","Français":"Réserver une salle.","Deutsch":"Lernraum buchen.","Español":"Reservar sala de estudio.","labelEn":"Study room"},{"id":"6.15","label":"课程表","English":"Swap my tutorial session.","普通话":"想换一个辅导班时段。","粵語":"我想 Swap Tutorial。","日本語":"チュートリアルを変更したい。","한국어":"분반 변경하고 싶어요.","Français":"Changer de groupe de TD.","Deutsch":"Kurszeit tauschen.","Español":"Cambiar mi tutoría.","labelEn":"Tutorial swap"}]},{"id":7,"name":"The Art of Saying \"No\"","expressions":[{"id":"7.1","label":"通用委婉","English":"I wish I could, but...","普通话":"我很想去，但是...","粵語":"我都好想去，但係...","日本語":"行きたいのは山々ですが...","한국어":"가고 싶은 마음은 굴뚝같지만...","Français":"J'aimerais bien, mais...","Deutsch":"Ich würde gerne, aber...","Español":"Me encantaría, pero...","labelEn":"Wishful decline"},{"id":"7.2","label":"已有约会","English":"I already have plans.","普通话":"我已经有约了。","粵語":"我一早約咗人。","日本語":"先約があります。","한국어":"선약이 있어요.","Français":"J'ai déjà quelque chose.","Deutsch":"Ich habe schon was vor.","Español":"Ya tengo planes.","labelEn":"Prior plans"},{"id":"7.3","label":"太累","English":"I’m socially exhausted.","普通话":"我社交能量用完了。","粵語":"我今日好攰，想收埋自己。","日本語":"今日はもう疲れました。","한국어":"기 빨려서 좀 쉬고 싶어요.","Français":"Je suis épuisé socialement.","Deutsch":"Sozial ausgebrannt.","Español":"Estoy agotado socialmente.","labelEn":"Socially exhausted"},{"id":"7.4","label":"不感兴趣","English":"Not my cup of tea.","普通话":"我不太感兴趣。","粵語":"呢啲唔係好啱我。","日本語":"ちょっと苦手で...","한국어":"제 스타일은 아니네요.","Français":"C'est pas trop mon truc.","Deutsch":"Nicht mein Ding.","Español":"No es mucho lo mío.","labelEn":"Not my thing"},{"id":"7.5","label":"改期","English":"Can we do another time?","普通话":"改天可以吗？","粵語":"下次再約？","日本語":"またの機会に。","한국어":"다음에 봐요.","Français":"Une prochaine fois ?","Deutsch":"Ein andermal?","Español":"¿En otro momento?","labelEn":"Rain check"},{"id":"7.6","label":"拒绝借钱","English":"Tight on money lately.","普通话":"最近手头有点紧。","粵語":"最近手頭有啲緊。","日本語":"今、持ち合わせがなくて。","한국어":"요즘 지갑 사정이 안 좋아서요.","Français":"C'est serré en ce moment.","Deutsch":"Bin knapp bei Kasse.","Español":"Ando mal de dinero.","labelEn":"Tight on money"},{"id":"7.7","label":"拒绝帮助","English":"I’m out of my depth.","普通话":"这事我帮不上忙。","粵語":"呢層我幫你唔到。","日本語":"お役に立てそうにありません。","한국어":"제가 도와드리기 힘들겠네요.","Français":"Je ne peux pas t'aider.","Deutsch":"Das übersteigt meine Hilfe.","Español":"No te puedo ayudar.","labelEn":"Out of my depth"},{"id":"7.8","label":"保持距离","English":"I need some \"me time\".","普通话":"我想一个人待会儿。","粵語":"我想靜下。","日本語":"一人の時間が欲しくて。","한국어":"혼자만의 시간이 필요해요.","Français":"Besoin d'être seul.","Deutsch":"Brauche Zeit für mich.","Español":"Necesito tiempo a solas.","labelEn":"Me time"},{"id":"7.9","label":"拒绝酒精","English":"I'm a lightweight.","普通话":"我不太能喝酒。","粵語":"我好易醉。","日本語":"お酒、弱いんです。","한국어":"저 술 잘 못 마셔요.","Français":"Je ne tiens pas l'alcool.","Deutsch":"Ich vertrage nichts.","Español":"No aguanto el alcohol.","labelEn":"Lightweight"},{"id":"7.1","label":"拒绝加班","English":"Have prior commitments.","普通话":"下班后有事。","粵語":"放工後有嘢做。","日本語":"定時で失礼します。","한국어":"퇴근 후에 일이 있어요.","Français":"J'ai des engagements.","Deutsch":"Habe schon Pläne.","Español":"Tengo un compromiso.","labelEn":"Wishful decline"},{"id":"7.11","label":"拒绝表白","English":"I see you as a friend.","普通话":"我只把你当朋友。","粵語":"我只係當你係朋友。","日本語":"友達としてしか見られません。","한국어":"우린 친구 사이일 뿐이에요.","Français":"Je te vois comme un ami.","Deutsch":"Nur gute Freunde.","Español":"Te veo como un amigo.","labelEn":"Friend zone"},{"id":"7.12","label":"模糊推脱","English":"We'll see.","普通话":"到时再说吧。","粵語":"到時再算啦。","日本語":"また検討します。","한국어":"일단 좀 볼게요.","Français":"On verra bien.","Deutsch":"Wir schauen mal.","Español":"Ya veremos.","labelEn":"We'll see"},{"id":"7.13","label":"不想出去","English":"I'm staying in tonight.","普通话":"我今晚想宅家里。","粵語":"我今晚想喺屋企摺。","日本語":"今夜は家でゆっくりします。","한국어":"오늘 밤엔 집에서 쉴래요.","Français":"Je reste au chaud ce soir.","Deutsch":"Bleibe heute zu Hause.","Español":"Hoy me quedo en casa.","labelEn":"Staying in"},{"id":"7.14","label":"客气回绝","English":"Thanks for thinking of me.","普通话":"谢谢你想到我。","粵語":"多謝你起我。","日本語":"お誘いありがとうございます。","한국어":"챙겨줘서 고마워요.","Français":"Merci d'avoir pensé à moi.","Deutsch":"Danke für die Einladung.","Español":"Gracias por invitarme.","labelEn":"Thanks anyway"},{"id":"7.15","label":"直接拒绝","English":"No, thank you.","普通话":"不用了，谢谢。","粵語":"唔使喇，唔該。","日本語":"結構です。","한국어":"괜찮아요, 감사합니다.","Français":"Non, merci.","Deutsch":"Nein danke.","Español":"No, gracias.","labelEn":"Direct no"}]},{"id":8,"name":"Internet Slang","expressions":[{"id":"8.1","label":"大笑","English":"lol / lmao","普通话":"哈哈哈 / 666","粵語":"233 / hhh","日本語":"笑 / wwww","한국어":"ㅋㅋㅋ / ㅎㅎㅎ","Français":"mdr / ptdr","Deutsch":"lol / haha","Español":"jajaja / xd","labelEn":"lol / lmao"},{"id":"8.2","label":"赞/酷","English":"lit / fire","普通话":"绝了 / 泰裤辣","粵語":"正到爆 / 勁","日本語":"ヤバい / 最高","한국어":"대박 / 미쳤다","Français":"Stylé / lourd","Deutsch":"Krass / geil","Español":"Brutal / guay","labelEn":"lit / fire"},{"id":"8.3","label":"我的天","English":"OMG","普通话":"我去 / 绝了","粵語":"唔係呀嘛","日本語":"マジで / 嘘","한국어":"헐 / 대박","Français":"Oh là là","Deutsch":"Echt jetzt?","Español":"¡No fastidies!","labelEn":"OMG"},{"id":"8.4","label":"真相/确实","English":"FR (For real)","普通话":"确实 / 真相了","粵語":"係囉 / 講得啱","日本語":"それな","한국어":"인정","Français":"C'est clair","Deutsch":"Echt so","Español":"Literal","labelEn":"For real"},{"id":"8.5","label":"尴尬","English":"Cringe","普通话":"尴尬得抠脚","粵語":"好尷尬","日本語":"痛い / 引く","한국어":"오글거려","Français":"Gênant / malaisant","Deutsch":"Fremdscham","Español":"Qué vergüenza","labelEn":"Cringe"},{"id":"8.6","label":"吃瓜","English":"Sips tea","普通话":"坐等吃瓜","粵語":"坐等食花生","日本語":"様子見","한국어":"팝콘각","Français":"J'attends de voir","Deutsch":"Popcorn holen","Español":"A ver el chisme","labelEn":"Sips tea"},{"id":"8.7","label":"讨厌者","English":"Haters","普通话":"黑粉 / 杠精","粵語":"Hater","日本語":"アンチ","한국어":"악플러","Français":"Rageux","Deutsch":"Hater","Español":"Haters","labelEn":"Haters"},{"id":"8.8","label":"心情崩溃","English":"I’m ded","普通话":"笑死我了","粵語":"救命","日本語":"無理（笑）","한국어":"나 죽어 (웃겨서)","Français":"J'en peux plus","Deutsch":"Ich sterbe","Español":"Me muero (de risa)","labelEn":"I'm ded"},{"id":"8.9","label":"被无视","English":"Ghosted","普通话":"被放鸽子/已读不回","粵語":"俾人放飛機","日本語":"既読スルー","한국어":"읽씹 당함","Français":"Ghosté","Deutsch":"Gegoasted","Español":"Me hizo ghosting","labelEn":"Ghosted"},{"id":"8.1","label":"太夸张","English":"Extra","普通话":"戏精 / 浮夸","粵語":"勁誇張","日本語":"盛りすぎ","한국어":"오바하네","Français":"Trop en faire","Deutsch":"Übertrieben","Español":"Qué exagerado","labelEn":"lol / lmao"},{"id":"8.11","label":"怀疑","English":"Cap / No cap","普通话":"吹牛 / 真的","粵語":"唔好吹水","日本語":"嘘でしょ / ガチ","한국어":"구라 / 진짜로","Français":"Mytho / Sans mytho","Deutsch":"Labern / Ohne Witz","Español":"Mentira / De verdad","labelEn":"Cap / No cap"},{"id":"8.12","label":"认同","English":"Mood","普通话":"真实了 / 现状","粵語":"我本人","日本語":"わかる","한국어":"내 심정","Français":"Pareil / Humeur","Deutsch":"Same","Español":"Yo literal","labelEn":"Mood"},{"id":"8.13","label":"揭秘/爆料","English":"Spill the tea","普通话":"曝大瓜","粵語":"爆大料","日本語":"暴露する","한국어":"썰 풀어봐","Français":"Balance le dossier","Deutsch":"Pack aus","Español":"Suelta el chisme","labelEn":"Spill the tea"},{"id":"8.14","label":"低调炫耀","English":"Flex","普通话":"凡尔赛 / 炫耀","粵語":"曬命","日本語":"自慢 / マウント","한국어":"플렉스","Français":"Flexer","Deutsch":"Flexen","Español":"Presumir","labelEn":"Flex"},{"id":"8.15","label":"走人","English":"I'm out","普通话":"溜了","粵語":"閃人","日本語":"退散","한국어":"나 간다","Français":"Je me casse","Deutsch":"Bin weg","Español":"Me largo","labelEn":"I'm out"}]}];
+
+// ===== STATE =====
+let selectedLang1 = '';
+let selectedLang2 = '';
+let currentScenario = null;
+let remainingScenarios = [];
+
+// ===== DOM =====
+const lang1Select = document.getElementById('lang1');
+const lang2Select = document.getElementById('lang2');
+const langError = document.getElementById('langError');
+const btnStart = document.getElementById('btnStart');
+const step1 = document.getElementById('step1');
+const step2 = document.getElementById('step2');
+const dot1 = document.getElementById('dot1');
+const dot2 = document.getElementById('dot2');
+const line1 = document.getElementById('line1');
+const cardTop = document.getElementById('cardTop');
+const cardBack1 = document.getElementById('cardBack1');
+const cardBack2 = document.getElementById('cardBack2');
+const modalOverlay = document.getElementById('modalOverlay');
+const modalCard = document.getElementById('modalCard');
+const modalContent = document.getElementById('modalContent');
+const btnNewDraw = document.getElementById('btnNewDraw');
+const btnResetModal = document.getElementById('btnResetModal');
+const btnResetDraw = document.getElementById('btnResetDraw');
+
+// ===== HELPERS =====
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function prepareDeck() {
+  remainingScenarios = shuffleArray([...SCENARIOS]);
+}
+
+function getNextScenario() {
+  if (remainingScenarios.length === 0) {
+    prepareDeck(); // reshuffle if all drawn
+  }
+  return remainingScenarios.pop();
+}
+
+function updateCardVisuals(scenario) {
+  const bgClass = `scenario-bg-${scenario.id}`;
+  cardTop.className = `draw-card stack-top ${bgClass}`;
+  cardBack1.className = `draw-card stack-back-1 scenario-bg-${((scenario.id) % 8) + 1}`;
+  cardBack2.className = `draw-card stack-back-2 scenario-bg-${((scenario.id + 1) % 8) + 1}`;
+}
+
+// ===== INIT =====
+function init() {
+  btnStart.addEventListener('click', handleStart);
+  cardTop.addEventListener('click', handleCardClick);
+  btnNewDraw.addEventListener('click', handleNewDraw);
+  btnResetModal.addEventListener('click', resetAll);
+  btnResetDraw.addEventListener('click', resetAll);
+  modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) handleNewDraw();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!modalOverlay.classList.contains('open')) return;
+    if (e.key === 'Escape') handleNewDraw();
+  });
+}
+
+function handleStart() {
+  selectedLang1 = lang1Select.value;
+  selectedLang2 = lang2Select.value;
+
+  if (!selectedLang1 || !selectedLang2) {
+    langError.classList.add('show');
+    return;
+  }
+  langError.classList.remove('show');
+  prepareDeck();
+  currentScenario = getNextScenario();
+  updateCardVisuals(currentScenario);
+  showStep(2);
+}
+
+function showStep(step) {
+  step1.classList.remove('visible');
+  step2.classList.remove('visible');
+  if (step === 1) {
+    step1.classList.add('visible');
+    dot1.classList.add('active');
+    dot1.classList.remove('completed');
+    dot2.classList.remove('active');
+    line1.classList.remove('active');
+  } else {
+    step2.classList.add('visible');
+    dot1.classList.remove('active');
+    dot1.classList.add('completed');
+    dot2.classList.add('active');
+    line1.classList.add('active');
+  }
+}
+
+function handleCardClick() {
+  if (!currentScenario) return;
+  // Flip animation on the card
+  cardTop.classList.add('flipped');
+  setTimeout(() => {
+    cardTop.classList.remove('flipped');
+  }, 700);
+
+  openScenarioModal(currentScenario);
+}
+
+function openScenarioModal(scenario) {
+  const lang1 = selectedLang1;
+  const lang2 = selectedLang2;
+  const exprs = scenario.expressions;
+
+  let exprsHTML = '';
+  exprs.forEach((expr, i) => {
+    const text1 = expr[lang1] || '';
+    const text2 = expr[lang2] || '';
+    exprsHTML += `
+      <div class="expr-item">
+        <div class="expr-label">
+          <span class="expr-num">${i + 1}</span>
+          ${expr.labelEn}
+        </div>
+        <div class="expr-pair">
+          <div class="expr-line"><span class="lang-tag">${lang1}</span>${text1}</div>
+          <div class="expr-line"><span class="lang-tag">${lang2}</span>${text2}</div>
+        </div>
+      </div>
+    `;
+  });
+
+  modalContent.innerHTML = `
+    <div class="modal-badge">Scenario #${scenario.id}</div>
+    <div class="modal-scenario-title">${scenario.name}</div>
+    <div class="modal-scenario-subtitle">${lang1} + ${lang2}</div>
+    <div class="modal-divider"></div>
+    <div class="modal-expr-header">
+      <h3>Expressions</h3>
+      <span class="expr-count">${exprs.length} phrases</span>
+    </div>
+    ${exprsHTML}
+  `;
+
+  modalContent.scrollTop = 0;
+  modalCard.style.transform = 'rotateY(180deg)';
+  modalOverlay.classList.add('open');
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      modalCard.style.transform = 'rotateY(0deg)';
+    });
+  });
+}
+
+function handleNewDraw() {
+  modalOverlay.classList.remove('open');
+  setTimeout(() => {
+    currentScenario = getNextScenario();
+    updateCardVisuals(currentScenario);
+  }, 400);
+}
+
+function resetAll() {
+  modalOverlay.classList.remove('open');
+  lang1Select.value = '';
+  lang2Select.value = '';
+  selectedLang1 = '';
+  selectedLang2 = '';
+  currentScenario = null;
+  remainingScenarios = [];
+  langError.classList.remove('show');
+  showStep(1);
+}
+
+// ===== START =====
+init();
+</script>
+</body>
+</html>
